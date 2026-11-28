@@ -1,0 +1,74 @@
+{
+  "PLOS2020": {
+    "title": "Predicting risk of dyslexia with an online gamified test",
+    "year": 2020,
+    "authors": "Rello et al.",
+    "publisher": "PLOS ONE",
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241687",
+    "doi": "10.1371/journal.pone.0241687",
+    "access_scope": "full_article",
+    "source_type": "empirical_study",
+    "language": "en",
+    "population": "Estudio de participantes de 7 a 17 años, evaluados con tareas lingüísticas gamificadas"
+  },
+  "IDA_EVAL": {
+    "title": "Testing and Evaluation",
+    "year": null,
+    "authors": "International Dyslexia Association",
+    "publisher": "International Dyslexia Association",
+    "url": "https://eida.org/testing-and-evaluation/",
+    "doi": null,
+    "access_scope": "full_webpage",
+    "source_type": "professional_guidance",
+    "language": "en",
+    "population": "Estudiantes con dificultades de lectura y escritura"
+  },
+  "FRONTIERS2017": {
+    "title": "Morpheme-Based Reading and Writing in Spanish Children with Dyslexia",
+    "year": 2017,
+    "authors": "Suárez-Coalla et al.",
+    "publisher": "Frontiers in Psychology",
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.01952/full",
+    "doi": "10.3389/fpsyg.2017.01952",
+    "access_scope": "full_article",
+    "source_type": "empirical_study",
+    "language": "en",
+    "population": "24 escolares hispanohablantes con dislexia y 24 controles, de 7 a 12 años"
+  },
+  "PROSODY2019": {
+    "title": "Linguistic and non-linguistic prosodic skills in Spanish children with developmental dyslexia",
+    "year": 2019,
+    "authors": "Calet et al.",
+    "publisher": "Research in Developmental Disabilities",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31085452/",
+    "doi": "10.1016/j.ridd.2019.04.013",
+    "access_scope": "abstract_only",
+    "source_type": "empirical_study",
+    "language": "en",
+    "population": "24 niños con dislexia y 24 controles hispanohablantes, 8-9 años"
+  },
+  "IDA_LITERACY": {
+    "title": "Structured Literacy: Effective Instruction for Students with Dyslexia and Related Reading Difficulties",
+    "year": null,
+    "authors": "International Dyslexia Association",
+    "publisher": "International Dyslexia Association",
+    "url": "https://dyslexiaida.org/structured-literacy-effective-instruction-for-students-with-dyslexia-and-related-reading-difficulties/",
+    "doi": null,
+    "access_scope": "full_webpage",
+    "source_type": "instructional_guidance",
+    "language": "en",
+    "population": "Estudiantes con dificultades de alfabetización o dislexia"
+  },
+  "IES2016": {
+    "title": "Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade",
+    "year": 2016,
+    "authors": "Foorman et al. / What Works Clearinghouse",
+    "publisher": "Institute of Education Sciences",
+    "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/21",
+    "doi": null,
+    "access_scope": "landing_page_recommendations_only",
+    "source_type": "evidence_practice_guide",
+    "language": "en",
+    "population": "Kinder hasta tercer grado (contexto escolar de EE. UU.)"
+  }
+}
