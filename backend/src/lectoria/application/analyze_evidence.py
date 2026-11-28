@@ -49,6 +49,7 @@ class AnalyzeEvidence:
         evidence: list[EvidenceInput],
         teacher_context: str | None = None,
         task_instructions: str | None = None,
+        parent_assessment_id: UUID | None = None,
     ) -> AssessmentRead:
         if not evidence:
             raise ValueError("At least one evidence item is required")
@@ -126,6 +127,7 @@ class AnalyzeEvidence:
         result = AssessmentRead(
             id=assessment_id,
             student_id=student_id,
+            parent_assessment_id=parent_assessment_id,
             status=AssessmentStatus.AWAITING_CONFIRMATION,
             findings=findings,
             evidence=processed,
