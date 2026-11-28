@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     )
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     ai_provider: str = "gemini"
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-4-hydrogen"
     google_api_key: SecretStr | None = Field(
         default=None, validation_alias="GOOGLE_API_KEY"
     )
@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     temp_dir: Path = Path("./tmp")
     evidence_dir: Path = Path("./data/uploads")
     worksheet_dir: Path = Path("./data/worksheets")
-    worksheet_timeout_seconds: int = Field(default=70, ge=10, le=110)
+    worksheet_timeout_seconds: int = Field(default=120, ge=10, le=180)
     max_evidence_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
 
     @field_validator("env")

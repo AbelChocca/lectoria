@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
+from pydantic import ValidationError
+
 Stage = Literal["agent", "gemini", "rag", "tool", "pdf"]
 ToolName = Literal["match_literacy_patterns", "create_worksheet"]
 ToolOutcome = Literal[
@@ -37,12 +39,37 @@ _SAFE_CODES = {
 }
 
 
+_SAFE_CLINICAL_REASONS = {
+    "diagnostic_claim",
+    "clinical_probability",
+    "therapeutic_promise",
+}
+
+
+def validation_error_details(
+    exc: ValidationError, *, limit: int = 20
+) -> tuple[int, list[dict[str, str]]]:
+    """Return total error count and safe (loc, type) pairs without input or ctx."""
+    errors = exc.errors(include_url=False, include_context=False, include_input=False)
+    details = [
+        {
+            "loc": ".".join(str(part) for part in err.get("loc", ())) or "__root__",
+            "type": str(err.get("type", "unknown")),
+        }
+        for err in errors[:limit]
+    ]
+    return len(errors), details
+
+
 def log_p3_failure(
     stage: Stage,
     exc: BaseException,
     *,
     assessment_id: UUID,
     code: str | None = None,
+    reason: str | None = None,
+    error_count: int | None = None,
+    validation_errors: list[dict[str, str]] | None = None,
 ) -> None:
     """Log exception types and stack locations, never exception messages or locals."""
     chain = []
@@ -72,7 +99,7 @@ def log_p3_failure(
             pending.append(current.__context__)
         if current.__cause__ is not None:
             pending.append(current.__cause__)
-    event = {
+    event: dict[str, object] = {
         "event": "worksheet_generation_failed",
         "assessment_id": str(assessment_id),
         "stage": stage,
@@ -80,6 +107,12 @@ def log_p3_failure(
         "code": code if code in _SAFE_CODES else None,
         "traceback": chain,
     }
+    if reason in _SAFE_CLINICAL_REASONS:
+        event["reason"] = reason
+    if error_count is not None:
+        event["error_count"] = error_count
+    if validation_errors is not None:
+        event["validation_errors"] = validation_errors
     _LOGGER.error(json.dumps(event, ensure_ascii=False, separators=(",", ":")))
 
 

@@ -62,15 +62,17 @@ class ScriptedModel(BaseChatModel):
                     ],
                 )
             else:
-                payload = (
-                    "invalid JSON" if self.invalid_plan else plan().model_dump_json()
+                args = (
+                    {"instructions": "Plan incompleto sin objective"}
+                    if self.invalid_plan
+                    else plan().model_dump()
                 )
                 message = AIMessage(
                     content="",
                     tool_calls=[
                         {
                             "name": "create_worksheet",
-                            "args": {"plan_json": payload},
+                            "args": args,
                             "id": "worksheet-1",
                         }
                     ],

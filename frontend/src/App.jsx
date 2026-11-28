@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 import {
   BookOpen,
   FileText,
@@ -8,7 +8,7 @@ import {
   Sun,
   Users,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   USE_MOCK,
   checkHealth,
@@ -20,38 +20,38 @@ import {
   getStudentHistory,
   listStudents,
   submitCompletedWorksheet,
-} from './services/api';
-import StudentSelector from './components/StudentSelector';
-import StudentModal from './components/StudentModal';
-import StudentsDirectory from './components/StudentsDirectory';
-import MultimodalUpload from './components/MultimodalUpload';
-import ValidationPanel from './components/ValidationPanel';
-import WorksheetPanel from './components/WorksheetPanel';
-import ReingestPanel from './components/ReingestPanel';
-import HelpModal from './components/HelpModal';
+} from "./services/api";
+import StudentSelector from "./components/StudentSelector";
+import StudentModal from "./components/StudentModal";
+import StudentsDirectory from "./components/StudentsDirectory";
+import MultimodalUpload from "./components/MultimodalUpload";
+import ValidationPanel from "./components/ValidationPanel";
+import WorksheetPanel from "./components/WorksheetPanel";
+import ReingestPanel from "./components/ReingestPanel";
+import HelpModal from "./components/HelpModal";
 
 const NAV_ITEMS = [
-  { id: 'notebook', label: 'Cuaderno de Aula', icon: BookOpen },
-  { id: 'students', label: 'Estudiantes', icon: Users },
-  { id: 'worksheets', label: 'Fichas PDF', icon: FileText },
-  { id: 'reingest', label: 'Seguimiento y Reingesta', icon: GitCompare },
+  { id: "notebook", label: "Cuaderno de Aula", icon: BookOpen },
+  { id: "students", label: "Estudiantes", icon: Users },
+  { id: "worksheets", label: "Fichas PDF", icon: FileText },
+  { id: "reingest", label: "Seguimiento y Reingesta", icon: GitCompare },
 ];
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('lectoria-theme') === 'dark';
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("lectoria-theme") === "dark";
   });
-  const [activeNav, setActiveNav] = useState('notebook');
+  const [activeNav, setActiveNav] = useState("notebook");
   const [showHelp, setShowHelp] = useState(false);
   const [showStudentModal, setShowStudentModal] = useState(false);
 
-  const [healthStatus, setHealthStatus] = useState('checking');
+  const [healthStatus, setHealthStatus] = useState("checking");
   const [students, setStudents] = useState([]);
-  const [selectedStudentId, setSelectedStudentId] = useState('');
+  const [selectedStudentId, setSelectedStudentId] = useState("");
   const [currentAssessment, setCurrentAssessment] = useState(null);
   const [historiesByStudent, setHistoriesByStudent] = useState({});
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState("");
 
   const [isCreatingStudent, setIsCreatingStudent] = useState(false);
   const [isSubmittingAssessment, setIsSubmittingAssessment] = useState(false);
@@ -59,23 +59,23 @@ export default function App() {
   const [isGeneratingWorksheet, setIsGeneratingWorksheet] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [isSubmittingWorksheet, setIsSubmittingWorksheet] = useState(false);
-  const [globalError, setGlobalError] = useState('');
+  const [globalError, setGlobalError] = useState("");
 
   useEffect(() => {
     const root = document.documentElement;
     if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('lectoria-theme', 'dark');
+      root.classList.add("dark");
+      localStorage.setItem("lectoria-theme", "dark");
     } else {
-      root.classList.remove('dark');
-      localStorage.setItem('lectoria-theme', 'light');
+      root.classList.remove("dark");
+      localStorage.setItem("lectoria-theme", "light");
     }
   }, [darkMode]);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => {
-      setToast((prev) => (prev === msg ? '' : prev));
+      setToast((prev) => (prev === msg ? "" : prev));
     }, 4000);
   }, []);
 
@@ -91,7 +91,7 @@ export default function App() {
       setGlobalError(
         err?.response?.data?.error?.message ||
           err.message ||
-          'No se pudo cargar el historial del estudiante.'
+          "No se pudo cargar el historial del estudiante.",
       );
     }
   }, []);
@@ -100,18 +100,16 @@ export default function App() {
     async function bootstrap() {
       try {
         const health = await checkHealth();
-        setHealthStatus(health?.status === 'ok' ? 'ok' : 'error');
+        setHealthStatus(health?.status === "ok" ? "ok" : "error");
       } catch {
-        setHealthStatus('error');
+        setHealthStatus("error");
       }
 
       const initialStudents = await listStudents();
       setStudents(initialStudents);
       if (initialStudents.length > 0) {
         setSelectedStudentId(initialStudents[0].id);
-        await Promise.all(
-          initialStudents.map((s) => refreshHistory(s.id))
-        );
+        await Promise.all(initialStudents.map((s) => refreshHistory(s.id)));
       }
     }
     bootstrap();
@@ -120,13 +118,13 @@ export default function App() {
   function handleSelectStudent(newStudentId) {
     setSelectedStudentId(newStudentId);
     setCurrentAssessment(null);
-    setGlobalError('');
+    setGlobalError("");
     refreshHistory(newStudentId);
   }
 
   async function handleCreateStudent(payload) {
     setIsCreatingStudent(true);
-    setGlobalError('');
+    setGlobalError("");
     try {
       const created = await createStudent(payload);
       setStudents((prev) => [created, ...prev]);
@@ -139,18 +137,25 @@ export default function App() {
 
   async function handleSubmitAssessment(payload) {
     setIsSubmittingAssessment(true);
-    setGlobalError('');
+    setGlobalError("");
     try {
       const assessment = await createAssessment(payload);
       setCurrentAssessment(assessment);
       await refreshHistory(payload.student_id);
-      showToast('Evidencias analizadas en la mesa de revisión.');
+      showToast("Evidencias analizadas en la mesa de revisión.");
     } catch (err) {
-      setGlobalError(
-        err?.response?.data?.error?.message ||
-          err.message ||
-          'No se pudieron procesar las evidencias.'
-      );
+      if (isTimeoutError(err)) {
+        await refreshHistory(payload.student_id);
+        setGlobalError(
+          "El análisis tardó más de lo esperado. Verifica el historial del estudiante antes de reintentar.",
+        );
+      } else {
+        setGlobalError(
+          err?.response?.data?.error?.message ||
+            err.message ||
+            "No se pudieron procesar las evidencias.",
+        );
+      }
     } finally {
       setIsSubmittingAssessment(false);
     }
@@ -158,17 +163,17 @@ export default function App() {
 
   async function handleConfirmAssessment(assessmentId, payload) {
     setIsConfirming(true);
-    setGlobalError('');
+    setGlobalError("");
     try {
       const confirmed = await confirmAssessment(assessmentId, payload);
       setCurrentAssessment(confirmed);
       await refreshHistory(selectedStudentId);
-      showToast('Hallazgos validados. Ya puedes generar la ficha PDF.');
+      showToast("Hallazgos validados. Ya puedes generar la ficha PDF.");
     } catch (err) {
       setGlobalError(
         err?.response?.data?.error?.message ||
           err.message ||
-          'No se pudo confirmar la evaluación.'
+          "No se pudo confirmar la evaluación.",
       );
     } finally {
       setIsConfirming(false);
@@ -177,16 +182,40 @@ export default function App() {
 
   async function handleGenerateWorksheet(assessmentId, payload) {
     setIsGeneratingWorksheet(true);
-    setGlobalError('');
+    setGlobalError("");
     try {
       await generateWorksheet(assessmentId, payload);
       await refreshHistory(selectedStudentId);
-      showToast('Ficha PDF generada y añadida al repositorio.');
+      showToast("Ficha PDF generada y añadida al repositorio.");
     } catch (err) {
+      if (isTimeoutError(err) && selectedStudentId) {
+        try {
+          const history = await getStudentHistory(selectedStudentId);
+          setHistoriesByStudent((prev) => ({
+            ...prev,
+            [selectedStudentId]: history,
+          }));
+          const existing = history?.worksheets?.find(
+            (w) => w.assessment_id === assessmentId,
+          );
+          if (existing?.status === "ready") {
+            showToast("La ficha PDF ya quedó lista en el repositorio.");
+            return;
+          }
+          if (existing?.status === "pending") {
+            setGlobalError(
+              "La ficha sigue generándose en el servidor. Espera unos segundos y consulta el historial antes de reintentar.",
+            );
+            return;
+          }
+        } catch {
+          // Si la consulta de estado falla, mostramos el mensaje de timeout controlado.
+        }
+      }
       setGlobalError(
         err?.response?.data?.error?.message ||
           err.message ||
-          'No se pudo generar la ficha PDF.'
+          "No se pudo generar la ficha PDF.",
       );
     } finally {
       setIsGeneratingWorksheet(false);
@@ -195,23 +224,23 @@ export default function App() {
 
   async function handleDownloadWorksheet(worksheetId) {
     setIsDownloading(true);
-    setGlobalError('');
+    setGlobalError("");
     try {
       const blob = await downloadWorksheetPdf(worksheetId);
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = `lectoria-ficha-${worksheetId.slice(0, 8)}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Descarga de ficha PDF iniciada.');
+      showToast("Descarga de ficha PDF iniciada.");
     } catch (err) {
       setGlobalError(
         err?.response?.data?.error?.message ||
           err.message ||
-          'No se pudo descargar el PDF.'
+          "No se pudo descargar el PDF.",
       );
     } finally {
       setIsDownloading(false);
@@ -220,11 +249,11 @@ export default function App() {
 
   async function handleSubmitCompletedWorksheet(worksheetId, payload) {
     setIsSubmittingWorksheet(true);
-    setGlobalError('');
+    setGlobalError("");
     try {
       const result = await submitCompletedWorksheet(worksheetId, payload);
       await refreshHistory(selectedStudentId);
-      showToast('Ficha completada procesada en el seguimiento.');
+      showToast("Ficha completada procesada en el seguimiento.");
       return result;
     } finally {
       setIsSubmittingWorksheet(false);
@@ -251,7 +280,10 @@ export default function App() {
           </div>
 
           {/* 4 opciones de navegación vertical */}
-          <nav aria-label="Navegación principal" className="mt-3 space-y-1 px-2.5">
+          <nav
+            aria-label="Navegación principal"
+            className="mt-3 space-y-1 px-2.5"
+          >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeNav === item.id;
@@ -262,8 +294,8 @@ export default function App() {
                   onClick={() => setActiveNav(item.id)}
                   className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#0A5256] text-[#FAF7F2]'
-                      : 'text-[#FAF7F2]/80 hover:bg-[#0A5256]/50 hover:text-[#FAF7F2]'
+                      ? "bg-[#0A5256] text-[#FAF7F2]"
+                      : "text-[#FAF7F2]/80 hover:bg-[#0A5256]/50 hover:text-[#FAF7F2]"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -277,11 +309,11 @@ export default function App() {
         {/* Pie discreto del sidebar: estado, ayuda y tema */}
         <div className="border-t border-[#FAF7F2]/15 px-4 py-4 text-[11px] text-[#FAF7F2]/75">
           <p className="mb-3">
-            {healthStatus === 'ok'
+            {healthStatus === "ok"
               ? USE_MOCK
-                ? '● Modo simulación'
-                : '● API conectada'
-              : '○ Sin conexión'}
+                ? "● Modo simulación"
+                : "● API conectada"
+              : "○ Sin conexión"}
           </p>
           <div className="flex items-center gap-3">
             <button
@@ -296,11 +328,17 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDarkMode((prev) => !prev)}
-              aria-label={darkMode ? 'Activar modo claro' : 'Activar modo oscuro'}
+              aria-label={
+                darkMode ? "Activar modo claro" : "Activar modo oscuro"
+              }
               className="inline-flex items-center gap-1 hover:text-[#FAF7F2] cursor-pointer"
             >
-              {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-              {darkMode ? 'Claro' : 'Oscuro'}
+              {darkMode ? (
+                <Sun className="h-3.5 w-3.5" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" />
+              )}
+              {darkMode ? "Claro" : "Oscuro"}
             </button>
           </div>
         </div>
@@ -318,7 +356,7 @@ export default function App() {
                 <span>{toast}</span>
                 <button
                   type="button"
-                  onClick={() => setToast('')}
+                  onClick={() => setToast("")}
                   aria-label="Cerrar aviso"
                   className="p-0.5 text-[#57534E] hover:text-[#1C1917] cursor-pointer"
                 >
@@ -335,7 +373,7 @@ export default function App() {
                 <span>{globalError}</span>
                 <button
                   type="button"
-                  onClick={() => setGlobalError('')}
+                  onClick={() => setGlobalError("")}
                   className="font-semibold underline cursor-pointer"
                 >
                   Cerrar
@@ -345,7 +383,7 @@ export default function App() {
           </div>
         )}
 
-        {activeNav === 'notebook' && (
+        {activeNav === "notebook" && (
           <div className="grid flex-1 lg:grid-cols-[40fr_60fr]">
             {/* Columna izquierda de Cuaderno de Aula (#EFECE6) */}
             <section className="flex flex-col border-b border-[#E2DDD4] bg-[#EFECE6] px-6 py-7 lg:border-r lg:border-b-0 lg:px-8 dark:border-[#2E2924] dark:bg-[#1E1B18]">
@@ -366,34 +404,36 @@ export default function App() {
             {/* Columna derecha de Cuaderno de Aula (#FAF7F2) */}
             <section className="bg-[#FAF7F2] px-6 py-7 lg:px-10 dark:bg-[#171513]">
               <ValidationPanel
-                key={currentAssessment?.id || 'empty'}
+                key={currentAssessment?.id || "empty"}
                 assessment={currentAssessment}
                 onConfirmAssessment={handleConfirmAssessment}
                 onRecoverWithText={() => {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                  showToast('Añade una transcripción manual en la pestaña Texto.');
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  showToast(
+                    "Añade una transcripción manual en la pestaña Texto.",
+                  );
                 }}
-                onGoToWorksheet={() => setActiveNav('worksheets')}
+                onGoToWorksheet={() => setActiveNav("worksheets")}
                 isConfirming={isConfirming}
               />
             </section>
           </div>
         )}
 
-        {activeNav === 'students' && (
+        {activeNav === "students" && (
           <StudentsDirectory
             students={students}
             historiesByStudent={historiesByStudent}
             selectedStudentId={selectedStudentId}
             onSelectAndGoToNotebook={(studentId) => {
               handleSelectStudent(studentId);
-              setActiveNav('notebook');
+              setActiveNav("notebook");
             }}
             onOpenNewStudentModal={() => setShowStudentModal(true)}
           />
         )}
 
-        {activeNav === 'worksheets' && (
+        {activeNav === "worksheets" && (
           <WorksheetPanel
             student={activeStudent}
             assessment={currentAssessment}
@@ -406,13 +446,13 @@ export default function App() {
           />
         )}
 
-        {activeNav === 'reingest' && (
+        {activeNav === "reingest" && (
           <ReingestPanel
             student={activeStudent}
             history={activeHistory}
             onSelectAssessment={(item) => {
               setCurrentAssessment(item);
-              setActiveNav('notebook');
+              setActiveNav("notebook");
             }}
             onSubmitCompletedWorksheet={handleSubmitCompletedWorksheet}
             isSubmittingWorksheet={isSubmittingWorksheet}

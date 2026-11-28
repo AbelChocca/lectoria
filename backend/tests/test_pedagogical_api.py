@@ -114,7 +114,7 @@ def bundle(tmp_path: Path):
     generator = FakeGenerator(assessments.assessment.id)
     pdf = tmp_path / f"{generator.result.id}.pdf"
     canvas = Canvas(str(pdf), pagesize=A4)
-    canvas.drawString(40, 800, f"Ficha/sesión: {generator.result.id}")
+    canvas.drawString(40, 800, "Página 1")
     canvas.showPage()
     canvas.save()
     worksheets = FakeWorksheets(generator.result, pdf)

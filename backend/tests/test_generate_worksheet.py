@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import time
 from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import UTC, datetime
 from pathlib import Path
@@ -58,7 +59,8 @@ def test_agent_invokes_real_tools_with_bounded_calls(monkeypatch, tmp_path):
     monkeypatch.setattr(pedagogical, "create_agent", fake_create_agent)
     assert PedagogicalAgent(settings).run(context) == plan()
     assert "temperature" not in seen["model"]
-    assert seen["model"]["max_retries"] == 1
+    assert seen["model"]["timeout"] <= 40.0
+    assert seen["model"]["max_retries"] == 0
     assert len(seen["middleware"]) == 2
     assert [item.run_limit for item in seen["middleware"]] == [3, 3]
 
@@ -111,11 +113,21 @@ def test_plato_pato_recovers_from_empty_skill_and_creates_pdf(monkeypatch, tmp_p
     )
     result = PedagogicalAgent(settings).run(context)
     assert result.source_ids == ["PLOS2020-05"]
+    assert len(result.objective) <= 120
+    assert len(result.instructions) <= 180
+    joined_prompts = " ".join(ex.prompt.lower() for ex in result.exercises)
+    assert "pl" in joined_prompts
+    assert "plato" in joined_prompts
+    assert "oración" in joined_prompts
+    for unrelated in ("tilde", "mayúscula", "puntuación"):
+        assert unrelated not in joined_prompts
     assert result.exercises[0].expected_answer == "plato"
     assert context.retriever.calls[0] == ("pato por plato", "ortografía")
     assert context.destination.is_file()
     with __import__("pymupdf").open(context.destination) as pdf:
-        assert "PLOS2020-05" in "\n".join(page.get_text() for page in pdf)
+        content = "\n".join(page.get_text() for page in pdf)
+        assert "Nuestro reto de hoy:" in content
+        assert "PLOS2020-05" not in content
 
 
 @pytest.mark.parametrize(
@@ -470,3 +482,110 @@ def test_use_case_logs_original_type_without_sensitive_message(caplog, tmp_path)
     assert entries[-1]["traceback"][0]["frames"]
     assert "private student response" not in caplog.text
     assert worksheets.state == "failed"
+
+
+def test_call_timeout_respects_remaining_deadline(monkeypatch, tmp_path):
+    context = run_context(tmp_path)
+    context.deadline = time.monotonic() + 12.0
+    settings = Settings(_env_file=None, env="test", google_api_key="test-key")
+    seen = {}
+
+    def fake_model(**kwargs):
+        seen.update(kwargs)
+        return object()
+
+    class FakeGraph:
+        def __init__(self, tools):
+            self.tools = tools
+
+        def invoke(self, *_args, **_kwargs):
+            self.tools[0].invoke({"skill": "fluidez", "pattern": "lectura oral"})
+            self.tools[1].invoke(plan().model_dump())
+
+    monkeypatch.setattr(pedagogical, "ChatGoogleGenerativeAI", fake_model)
+    monkeypatch.setattr(
+        pedagogical, "create_agent", lambda **kwargs: FakeGraph(kwargs["tools"])
+    )
+    PedagogicalAgent(settings).run(context)
+    assert 1.0 <= seen["timeout"] <= 12.5
+    assert seen["max_retries"] == 0
+
+
+def test_read_timeout_after_direct_references_uses_deterministic_fallback(
+    monkeypatch, tmp_path
+):
+    context = run_context(tmp_path)
+    settings = Settings(_env_file=None, env="test", google_api_key="test-key")
+
+    class TimeoutAfterRagGraph:
+        def __init__(self, tools):
+            self.tools = tools
+
+        def invoke(self, *_args, **_kwargs):
+            self.tools[0].invoke({"skill": "fluidez", "pattern": "lectura oral"})
+            raise ReadTimeout("synthetic second-call timeout")
+
+    monkeypatch.setattr(
+        pedagogical, "ChatGoogleGenerativeAI", lambda **_kwargs: object()
+    )
+    monkeypatch.setattr(
+        pedagogical,
+        "create_agent",
+        lambda **kwargs: TimeoutAfterRagGraph(kwargs["tools"]),
+    )
+    result = PedagogicalAgent(settings).run(context)
+    assert result.source_ids == ["IES2016-04"]
+    assert context.destination.is_file()
+
+
+def test_read_timeout_before_references_marks_failed_and_retries_cleanly(
+    monkeypatch, tmp_path
+):
+    context = run_context(tmp_path)
+    worksheets = FakeWorksheets(context.assessment.id)
+    settings = Settings(
+        _env_file=None,
+        env="test",
+        google_api_key="test-key",
+        worksheet_dir=tmp_path,
+    )
+    attempts = 0
+
+    class SlowThenHealthyGraph:
+        def __init__(self, tools):
+            self.tools = tools
+
+        def invoke(self, *_args, **_kwargs):
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise ReadTimeout("synthetic Gemini timeout")
+            self.tools[0].invoke({"skill": "fluidez", "pattern": "lectura oral"})
+            self.tools[1].invoke(plan().model_dump())
+
+    monkeypatch.setattr(
+        pedagogical, "ChatGoogleGenerativeAI", lambda **_kwargs: object()
+    )
+    monkeypatch.setattr(
+        pedagogical,
+        "create_agent",
+        lambda **kwargs: SlowThenHealthyGraph(kwargs["tools"]),
+    )
+    service = GenerateWorksheet(
+        settings,
+        FakeAssessments(context.assessment),
+        worksheets,
+        retriever=context.retriever,
+    )
+    with pytest.raises(WorksheetGenerationError, match="timeout"):
+        service.execute(context.assessment.id)
+    assert worksheets.state == "failed"
+    assert worksheets.failures == 1
+    assert not list(tmp_path.glob("*.pdf"))
+
+    ready = service.execute(context.assessment.id)
+    assert ready.status == "ready"
+    assert worksheets.state == "ready"
+    assert attempts == 2
+    pdfs = list(tmp_path.glob(f"{worksheet_id_for(context.assessment.id)}.*.pdf"))
+    assert len(pdfs) == 1

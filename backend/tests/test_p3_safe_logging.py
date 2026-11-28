@@ -125,6 +125,12 @@ def test_real_gemini_tool_schema_compiles_offline(tmp_path: Path):
         "match_literacy_patterns",
         "create_worksheet",
     ]
+    assert set(tools[1].args_schema.model_fields) == {
+        "objective",
+        "instructions",
+        "exercises",
+        "source_ids",
+    }
 
 
 def test_pgvector_accepts_existing_skill_and_modality_filters():
@@ -187,3 +193,41 @@ def test_grouped_provider_error_keeps_quota_category_and_safe_traceback(caplog):
     ]
     assert "private provider payload" not in caplog.text
     assert "synthetic private key" not in caplog.text
+
+
+def test_invalid_plan_logs_only_loc_type_count_and_stage_without_values(
+    caplog, tmp_path: Path
+):
+    context = run_context(tmp_path)
+    context.retriever = type(
+        "Retriever", (), {"search": lambda *a, **k: [evidence()]}
+    )()
+    match, create = build_tools(context)
+    match.invoke({"skill": "fluidez", "pattern": "lectura oral"})
+    secret_text = "GOOGLE_API_KEY=synthetic-secret respuesta del estudiante"
+    with caplog.at_level(logging.ERROR, logger="uvicorn.error"):
+        with pytest.raises(WorksheetGenerationError, match="invalid_plan"):
+            create.invoke(
+                {
+                    "instructions": secret_text,
+                    "source_ids": ["IES2016-04"],
+                    "exercises": [
+                        {
+                            "prompt": secret_text,
+                            "response_lines": 1,
+                            "source_ids": ["IES2016-04"],
+                        }
+                    ],
+                }
+            )
+    entry = events(caplog)[-1]
+    assert entry["stage"] == "tool"
+    assert entry["code"] == "invalid_plan"
+    assert entry["error_count"] == 2
+    assert entry["validation_errors"] == [
+        {"loc": "objective", "type": "missing"},
+        {"loc": "exercises.0.response_lines", "type": "greater_than_equal"},
+    ]
+    assert secret_text not in caplog.text
+    assert "synthetic-secret" not in caplog.text
+    assert "respuesta del estudiante" not in caplog.text

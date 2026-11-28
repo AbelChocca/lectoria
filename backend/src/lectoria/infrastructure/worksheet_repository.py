@@ -56,7 +56,7 @@ class WorksheetRepository:
                         id=worksheet_id_for(assessment_id),
                         assessment_id=assessment_id,
                         status="pending",
-                        lease_expires_at=now + timedelta(minutes=2),
+                        lease_expires_at=now + timedelta(minutes=3),
                         generation_token=token,
                         created_at=now,
                     )
@@ -77,7 +77,7 @@ class WorksheetRepository:
                     row.status = "pending"
                     row.storage_path = None
                     row.plan_payload = None
-                    row.lease_expires_at = now + timedelta(minutes=2)
+                    row.lease_expires_at = now + timedelta(minutes=3)
                     row.generation_token = token
                     result = "reserved"
                 read = self._read(row) if result == "ready" else None
