@@ -194,6 +194,77 @@ async def create_worksheet(
         raise HTTPException(502, "Worksheet generation failed") from None
 
 
+@router.post(
+    "/worksheets/{worksheet_id}/submissions",
+    response_model=AssessmentRead,
+    status_code=201,
+)
+async def submit_worksheet(
+    worksheet_id: UUID,
+    request: Request,
+    file: Annotated[UploadFile, File()],
+    use_case: Annotated[AnalyzeEvidence, Depends(get_analyze_evidence)],
+    assessments: Annotated[AssessmentRepository, Depends(get_repository)],
+    worksheets: Annotated[WorksheetRepository, Depends(get_worksheet_repository)],
+    teacher_observations: Annotated[str | None, Form(max_length=2000)] = None,
+) -> AssessmentRead:
+    """Reanalyze a completed image and link its new assessment to the source."""
+    if teacher_observations and "\x00" in teacher_observations:
+        raise HTTPException(422, "Text fields contain unsupported characters")
+    try:
+        ready = worksheets.get_ready(worksheet_id)
+        if ready is None:
+            raise HTTPException(404, "Worksheet not found")
+        worksheet, _ = ready
+        parent = assessments.get(worksheet.assessment_id)
+        if parent is None:
+            raise HTTPException(404, "Source assessment not found")
+    except SQLAlchemyError:
+        raise HTTPException(503, "Database is unavailable") from None
+
+    settings = request.app.state.settings
+    try:
+        data = await file.read(settings.max_evidence_bytes + 1)
+        validated = validate_upload(
+            filename=file.filename,
+            declared_type=file.content_type,
+            data=data,
+            max_bytes=settings.max_evidence_bytes,
+        )
+        if validated.kind != EvidenceKind.IMAGE:
+            raise HTTPException(415, "Completed worksheets must be JPG or PNG")
+    except InvalidEvidenceFile as exc:
+        raise HTTPException(exc.status_code, str(exc)) from None
+    finally:
+        await file.close()
+    try:
+        return await run_in_threadpool(
+            use_case.execute,
+            student_id=parent.student_id,
+            parent_assessment_id=parent.id,
+            evidence=[
+                EvidenceInput(
+                    id=uuid4(),
+                    kind=EvidenceKind.WORKSHEET,
+                    media_type=validated.media_type,
+                    data=validated.data,
+                    extension=validated.extension,
+                )
+            ],
+            teacher_context=teacher_observations,
+            task_instructions=None,
+        )
+    except StudentNotFoundError:
+        raise HTTPException(404, "Student not found") from None
+    except GeminiProcessingError as exc:
+        status = 503 if exc.code == "quota_error" else 502
+        raise HTTPException(status, "Evidence analysis is unavailable") from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "Database is unavailable") from None
+    except OSError:
+        raise HTTPException(500, "Evidence storage failed") from None
+
+
 @router.get("/worksheets/{worksheet_id}/download")
 def download_worksheet(
     worksheet_id: UUID,
