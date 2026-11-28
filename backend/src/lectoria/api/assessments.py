@@ -4,12 +4,20 @@ from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
+from lectoria.agents.pedagogical import WorksheetGenerationError
 from lectoria.application.analyze_evidence import AnalyzeEvidence, StudentNotFoundError
+from lectoria.application.generate_worksheet import GenerateWorksheet, private_pdf_path
 from lectoria.domain.evidence import EvidenceInput
-from lectoria.domain.schemas import AssessmentRead, EvidenceKind
+from lectoria.domain.schemas import (
+    AssessmentConfirm,
+    AssessmentRead,
+    EvidenceKind,
+    WorksheetRead,
+)
 from lectoria.infrastructure.assessment_repository import AssessmentRepository
 from lectoria.infrastructure.evidence_files import InvalidEvidenceFile, validate_upload
 from lectoria.infrastructure.evidence_storage import LocalEvidenceStorage
@@ -17,6 +25,8 @@ from lectoria.infrastructure.gemini_evidence import (
     GeminiEvidenceAdapter,
     GeminiProcessingError,
 )
+from lectoria.infrastructure.worksheet_pdf import validate_worksheet_pdf
+from lectoria.infrastructure.worksheet_repository import WorksheetRepository
 
 router = APIRouter(tags=["assessments"])
 
@@ -31,6 +41,18 @@ def get_analyze_evidence(request: Request) -> AnalyzeEvidence:
         analyzer=GeminiEvidenceAdapter(settings),
         repository=get_repository(request),
         storage=LocalEvidenceStorage(settings.evidence_dir),
+    )
+
+
+def get_worksheet_repository(request: Request) -> WorksheetRepository:
+    return WorksheetRepository(request.app.state.db_engine)
+
+
+def get_generate_worksheet(request: Request) -> GenerateWorksheet:
+    return GenerateWorksheet(
+        settings=request.app.state.settings,
+        assessments=get_repository(request),
+        worksheets=get_worksheet_repository(request),
     )
 
 
@@ -121,3 +143,78 @@ def get_assessment(
     if result is None:
         raise HTTPException(404, "Assessment not found")
     return result
+
+
+@router.post("/assessments/{assessment_id}/confirm", response_model=AssessmentRead)
+def confirm_assessment(
+    assessment_id: UUID,
+    review: AssessmentConfirm,
+    repository: Annotated[AssessmentRepository, Depends(get_repository)],
+) -> AssessmentRead:
+    try:
+        return repository.confirm(assessment_id, review)
+    except LookupError:
+        raise HTTPException(404, "Assessment not found") from None
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "Database is unavailable") from None
+
+
+@router.post("/assessments/{assessment_id}/worksheet", response_model=WorksheetRead)
+async def create_worksheet(
+    assessment_id: UUID,
+    use_case: Annotated[GenerateWorksheet, Depends(get_generate_worksheet)],
+) -> WorksheetRead:
+    try:
+        return await run_in_threadpool(use_case.execute, assessment_id)
+    except LookupError:
+        raise HTTPException(404, "Assessment not found") from None
+    except WorksheetGenerationError as exc:
+        status = {
+            "not_confirmed": 409,
+            "no_findings": 422,
+            "generation_in_progress": 409,
+            "reservation_lost": 409,
+            "references_required": 422,
+            "invalid_references": 422,
+            "invalid_plan": 502,
+            "pdf_error": 502,
+            "clinical_claim": 502,
+            "timeout": 504,
+            "quota_error": 429,
+            "authentication_error": 503,
+        }.get(exc.code, 502)
+        raise HTTPException(
+            status, f"Worksheet generation failed: {exc.code}"
+        ) from None
+    except (SQLAlchemyError, OSError):
+        raise HTTPException(503, "Worksheet generation is unavailable") from None
+    except Exception:
+        raise HTTPException(502, "Worksheet generation failed") from None
+
+
+@router.get("/worksheets/{worksheet_id}/download")
+def download_worksheet(
+    worksheet_id: UUID,
+    request: Request,
+    repository: Annotated[WorksheetRepository, Depends(get_worksheet_repository)],
+) -> FileResponse:
+    try:
+        found = repository.get_ready(worksheet_id)
+        if found is None:
+            raise HTTPException(404, "Worksheet not found")
+        _, path = found
+        safe_path = private_pdf_path(path, request.app.state.settings.worksheet_dir)
+        validate_worksheet_pdf(safe_path, str(worksheet_id))
+    except FileNotFoundError:
+        raise HTTPException(503, "Worksheet PDF is unavailable") from None
+    except OSError:
+        raise HTTPException(503, "Worksheet PDF is invalid") from None
+    except SQLAlchemyError:
+        raise HTTPException(503, "Database is unavailable") from None
+    return FileResponse(
+        safe_path,
+        media_type="application/pdf",
+        filename=f"lectoria-ficha-{worksheet_id}.pdf",
+    )
