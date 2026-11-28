@@ -3,7 +3,7 @@ import axios from 'axios';
 export const API_ORIGIN =
   import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 export const API_BASE_URL = `${API_ORIGIN}/api/v1`;
-export const USE_MOCK = true;
+export const USE_MOCK = false;
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -348,33 +348,82 @@ export async function checkHealth() {
   return data;
 }
 
+const STUDENTS_STORAGE_KEY = 'lectoria_students';
+const ASSESSMENTS_STORAGE_KEY = 'lectoria_assessments';
+const WORKSHEETS_STORAGE_KEY = 'lectoria_worksheets';
+
+function readStorageList(key) {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeStorageList(key, items) {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(items));
+  } catch {
+    // Ignorar errores de cuota de almacenamiento
+  }
+}
+
+function upsertStorageItem(key, item) {
+  if (!item?.id) return;
+  const current = readStorageList(key);
+  const next = [item, ...current.filter((existing) => existing.id !== item.id)];
+  writeStorageList(key, next);
+}
+
+export async function listStudents() {
+  if (USE_MOCK) {
+    await simulateDelay(150);
+    return [...mockDb.students];
+  }
+  const stored = readStorageList(STUDENTS_STORAGE_KEY);
+  const seeded = mockDb.students[0];
+  const others = stored.filter((s) => s.id !== INITIAL_STUDENT_ID);
+  const next = [seeded, ...others];
+  if (stored.length !== next.length || stored[0]?.id !== INITIAL_STUDENT_ID) {
+    writeStorageList(STUDENTS_STORAGE_KEY, next);
+  }
+  return next;
+}
+
 export async function listStudentsMock() {
-  if (!USE_MOCK) return [];
-  await simulateDelay(150);
-  return [...mockDb.students];
+  return listStudents();
 }
 
 export async function createStudent(payload) {
+  if (!payload?.display_name?.trim() || !payload?.grade_level?.trim()) {
+    throw createApiError(
+      'validation_error',
+      'display_name y grade_level son obligatorios.'
+    );
+  }
+
+  const student = {
+    id: generateUuid(),
+    display_name: payload.display_name.trim(),
+    grade_level: payload.grade_level.trim(),
+    notes: payload.notes?.trim() || null,
+    created_at: nowIsoUtc(),
+  };
+
   if (USE_MOCK) {
     await simulateDelay(250);
-    if (!payload?.display_name?.trim() || !payload?.grade_level?.trim()) {
-      throw createApiError(
-        'validation_error',
-        'display_name y grade_level son obligatorios.'
-      );
-    }
-    const student = {
-      id: generateUuid(),
-      display_name: payload.display_name.trim(),
-      grade_level: payload.grade_level.trim(),
-      notes: payload.notes?.trim() || null,
-      created_at: nowIsoUtc(),
-    };
     mockDb.students.unshift(student);
     return student;
   }
-  const { data } = await apiClient.post('/students', payload);
-  return data;
+
+  // El backend aún no expone POST /api/v1/students; persistimos localmente.
+  const current = readStorageList(STUDENTS_STORAGE_KEY);
+  writeStorageList(STUDENTS_STORAGE_KEY, [student, ...current]);
+  return student;
 }
 
 export async function getStudent(studentId) {
@@ -386,8 +435,14 @@ export async function getStudent(studentId) {
     }
     return found;
   }
-  const { data } = await apiClient.get(`/students/${studentId}`);
-  return data;
+
+  const found = readStorageList(STUDENTS_STORAGE_KEY).find(
+    (s) => s.id === studentId
+  );
+  if (!found) {
+    throw createApiError('http_error', 'Estudiante no encontrado.');
+  }
+  return found;
 }
 
 /**
@@ -457,6 +512,7 @@ export async function createAssessment({
       'Content-Type': 'multipart/form-data',
     },
   });
+  upsertStorageItem(ASSESSMENTS_STORAGE_KEY, data);
   return data;
 }
 
@@ -518,6 +574,7 @@ export async function confirmAssessment(assessmentId, payload) {
     `/assessments/${assessmentId}/confirm`,
     payload
   );
+  upsertStorageItem(ASSESSMENTS_STORAGE_KEY, data);
   return data;
 }
 
@@ -576,6 +633,7 @@ export async function generateWorksheet(assessmentId, payload) {
     `/assessments/${assessmentId}/worksheet`,
     payload || undefined
   );
+  upsertStorageItem(WORKSHEETS_STORAGE_KEY, data);
   return data;
 }
 
@@ -697,6 +755,18 @@ export async function getStudentHistory(studentId) {
     };
   }
 
-  const { data } = await apiClient.get(`/students/${studentId}/history`);
-  return data;
+  // El backend aún no expone GET /api/v1/students/{id}/history; leemos caché local.
+  const studentAssessments = readStorageList(ASSESSMENTS_STORAGE_KEY).filter(
+    (a) => a.student_id === studentId
+  );
+  const assessmentIds = new Set(studentAssessments.map((a) => a.id));
+  const studentWorksheets = readStorageList(WORKSHEETS_STORAGE_KEY).filter((w) =>
+    assessmentIds.has(w.assessment_id)
+  );
+
+  return {
+    student_id: studentId,
+    assessments: studentAssessments,
+    worksheets: studentWorksheets,
+  };
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, PenLine } from 'lucide-react';
+import { formatCategory } from '../utils/formatters';
 
 const STATUS_BADGE = {
   draft: {
@@ -177,7 +178,7 @@ export default function ValidationPanel({
 
                     <div className="min-w-0 flex-1 space-y-2">
                       <h3 className="font-serif text-base font-semibold text-[#1C1917] dark:text-[#FAF7F2]">
-                        {finding.category}
+                        {formatCategory(finding.category)}
                       </h3>
                       <p className="text-sm leading-relaxed text-[#1C1917] dark:text-[#E7E5E4]">
                         {finding.observation}

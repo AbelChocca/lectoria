@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Eye, UploadCloud } from 'lucide-react';
+import { formatCategory } from '../utils/formatters';
 
 const STATUS_LABELS = {
   draft: 'Borrador',
@@ -155,7 +156,8 @@ export default function ReingestPanel({
               >
                 <div>
                   <span className="font-serif text-sm font-semibold text-[#1C1917] dark:text-[#FAF7F2]">
-                    {item.findings?.[0]?.category || 'Evaluación de sesión'}
+                    {formatCategory(item.findings?.[0]?.category) ||
+                      'Evaluación de sesión'}
                   </span>
                   <span className="mx-2 text-[#D6CEC2]">·</span>
                   <span

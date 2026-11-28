@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, UserPlus } from 'lucide-react';
+import { formatCategory } from '../utils/formatters';
 
 export default function StudentsDirectory({
   students,
@@ -51,7 +52,7 @@ export default function StudentsDirectory({
                 const assessments = studentHistory?.assessments || [];
                 const latestAssessment = assessments[0];
                 const latestPattern =
-                  latestAssessment?.findings?.[0]?.category ||
+                  formatCategory(latestAssessment?.findings?.[0]?.category) ||
                   (latestAssessment?.warnings?.length > 0 ||
                   latestAssessment?.unreadable_drawing_detected
                     ? 'Imagen sin texto legible'

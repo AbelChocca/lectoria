@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Eye, FileDown, FilePlus2, X } from 'lucide-react';
+import { formatCategory } from '../utils/formatters';
 
 const INSTRUCTION_PRESETS = [
   'Incluir espacio para observaciones',
@@ -216,7 +217,7 @@ export default function WorksheetPanel({
                         className="border-l-4 border-[#0F6E73] pl-3 text-xs leading-relaxed"
                       >
                         <strong className="font-serif text-sm text-[#1C1917]">
-                          {f.category}:
+                          {formatCategory(f.category)}:
                         </strong>{' '}
                         <span className="text-[#57534E]">{f.observation}</span>
                       </li>

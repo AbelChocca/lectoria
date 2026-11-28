@@ -18,7 +18,7 @@ import {
   downloadWorksheetPdf,
   generateWorksheet,
   getStudentHistory,
-  listStudentsMock,
+  listStudents,
   submitCompletedWorksheet,
 } from './services/api';
 import StudentSelector from './components/StudentSelector';
@@ -105,15 +105,13 @@ export default function App() {
         setHealthStatus('error');
       }
 
-      if (USE_MOCK) {
-        const initialStudents = await listStudentsMock();
-        setStudents(initialStudents);
-        if (initialStudents.length > 0) {
-          setSelectedStudentId(initialStudents[0].id);
-          await Promise.all(
-            initialStudents.map((s) => refreshHistory(s.id))
-          );
-        }
+      const initialStudents = await listStudents();
+      setStudents(initialStudents);
+      if (initialStudents.length > 0) {
+        setSelectedStudentId(initialStudents[0].id);
+        await Promise.all(
+          initialStudents.map((s) => refreshHistory(s.id))
+        );
       }
     }
     bootstrap();
