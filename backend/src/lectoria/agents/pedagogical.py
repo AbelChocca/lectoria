@@ -368,6 +368,24 @@ def _deterministic_worksheet(run: ToolRun) -> WorksheetPlan:
     run.check_deadline()
     run.sources = {item.id: item for item in results}
     cited = [item.id for item in direct[:2]]
+    model_word = next(
+        (
+            finding.reference_excerpt.strip()
+            for finding in run.assessment.findings
+            if finding.comparison_to_reference
+            and finding.reference_excerpt
+            and finding.reference_excerpt.strip().isalpha()
+            and len(finding.reference_excerpt.strip()) <= 30
+        ),
+        None,
+    )
+    first_prompt = (
+        f"Observa la palabra modelo «{model_word}». Escríbela y revísala letra "
+        "por letra con apoyo docente."
+        if model_word
+        else "Escribe una palabra trabajada en clase. Revísala letra por letra "
+        "y vuelve a escribirla si deseas corregirla."
+    )
     plan = WorksheetPlan(
         objective="Practicar la escritura y revisión de palabras",
         instructions=(
@@ -377,11 +395,9 @@ def _deterministic_worksheet(run: ToolRun) -> WorksheetPlan:
         source_ids=cited,
         exercises=[
             WorksheetExercise(
-                prompt=(
-                    "Escribe una palabra trabajada en clase. Revísala letra por letra "
-                    "y vuelve a escribirla si deseas corregirla."
-                ),
+                prompt=first_prompt,
                 response_lines=6,
+                expected_answer=model_word,
                 source_ids=cited,
             ),
             WorksheetExercise(
