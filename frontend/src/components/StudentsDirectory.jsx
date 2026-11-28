@@ -22,7 +22,7 @@ export default function StudentsDirectory({
         <button
           type="button"
           onClick={onOpenNewStudentModal}
-          className="inline-flex items-center gap-2 bg-[#722F37] px-4 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] cursor-pointer"
+          className="inline-flex items-center gap-2 bg-[#0F6E73] px-4 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] cursor-pointer"
         >
           <UserPlus className="h-4 w-4" />
           Registrar nuevo alumno
@@ -71,7 +71,7 @@ export default function StudentsDirectory({
                       <div className="flex items-center gap-2">
                         <span>{student.display_name}</span>
                         {isActive && (
-                          <span className="text-[11px] font-semibold text-[#722F37] dark:text-rose-300">
+                          <span className="text-[11px] font-semibold text-[#0F6E73] dark:text-teal-300">
                             ● Activo
                           </span>
                         )}
@@ -95,7 +95,7 @@ export default function StudentsDirectory({
                       <button
                         type="button"
                         onClick={() => onSelectAndGoToNotebook(student.id)}
-                        className="inline-flex items-center gap-1.5 bg-[#722F37] px-3 py-1.5 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 bg-[#0F6E73] px-3 py-1.5 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] cursor-pointer"
                       >
                         <BookOpen className="h-3.5 w-3.5" />
                         Ir al Cuaderno

@@ -20,7 +20,7 @@ export default function StudentSelector({
           onClick={onOpenNewStudentModal}
           className="inline-flex items-center gap-1.5 border border-[#D6CFC2] bg-[#FAF7F2] px-3 py-1.5 text-xs font-medium text-[#1C1917] transition hover:bg-[#E5DFD5] dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2] dark:hover:bg-[#2E2924] cursor-pointer"
         >
-          <UserPlus className="h-3.5 w-3.5 text-[#722F37] dark:text-rose-300" />
+          <UserPlus className="h-3.5 w-3.5 text-[#0F6E73] dark:text-teal-300" />
           Registrar alumno
         </button>
       </div>
@@ -30,7 +30,7 @@ export default function StudentSelector({
           aria-label="Seleccionar alumno"
           value={selectedStudentId}
           onChange={(e) => onSelectStudent(e.target.value)}
-          className="w-full appearance-none border-b border-[#D6CEC2] bg-[#FAF7F2] px-3 py-2 pr-8 text-sm font-medium text-[#1C1917] focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2] cursor-pointer"
+          className="w-full appearance-none border-b border-[#D6CEC2] bg-[#FAF7F2] px-3 py-2 pr-8 text-sm font-medium text-[#1C1917] focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2] cursor-pointer"
         >
           {students.map((student) => (
             <option key={student.id} value={student.id}>

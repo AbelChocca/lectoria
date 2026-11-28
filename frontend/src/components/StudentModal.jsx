@@ -80,7 +80,7 @@ export default function StudentModal({ isOpen, onClose, onCreateStudent, isCreat
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Ej. Estudiante de prueba C"
-              className="w-full border-b border-[#D6CEC2] bg-white/70 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
+              className="w-full border-b border-[#D6CEC2] bg-white/70 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
             />
           </div>
 
@@ -93,7 +93,7 @@ export default function StudentModal({ isOpen, onClose, onCreateStudent, isCreat
               value={gradeLevel}
               onChange={(e) => setGradeLevel(e.target.value)}
               placeholder="Ej. 2.º primaria"
-              className="w-full border-b border-[#D6CEC2] bg-white/70 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
+              className="w-full border-b border-[#D6CEC2] bg-white/70 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
             />
           </div>
 
@@ -106,7 +106,7 @@ export default function StudentModal({ isOpen, onClose, onCreateStudent, isCreat
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Observación pedagógica ficticia..."
-              className="w-full border-b border-[#D6CEC2] bg-white/70 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
+              className="w-full border-b border-[#D6CEC2] bg-white/70 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
             />
           </div>
 
@@ -127,7 +127,7 @@ export default function StudentModal({ isOpen, onClose, onCreateStudent, isCreat
             <button
               type="submit"
               disabled={isCreating}
-              className="bg-[#722F37] px-5 py-2 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] disabled:opacity-60 cursor-pointer"
+              className="bg-[#0F6E73] px-5 py-2 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] disabled:opacity-60 cursor-pointer"
             >
               {isCreating ? 'Guardando...' : 'Guardar alumno'}
             </button>

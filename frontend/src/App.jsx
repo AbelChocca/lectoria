@@ -241,8 +241,8 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF7F2] text-[#1C1917] transition-colors lg:flex-row dark:bg-[#171513] dark:text-[#FAF7F2]">
-      {/* Sidebar lateral fijo a la izquierda (~210px) en Borgoña Académico (#722F37) */}
-      <aside className="flex w-full shrink-0 flex-col justify-between bg-[#722F37] text-[#FAF7F2] lg:sticky lg:top-0 lg:h-screen lg:w-[210px]">
+      {/* Sidebar lateral fijo a la izquierda (~210px) en Turquesa Académico (#0F6E73) */}
+      <aside className="flex w-full shrink-0 flex-col justify-between bg-[#0F6E73] text-[#FAF7F2] lg:sticky lg:top-0 lg:h-screen lg:w-[210px]">
         <div>
           {/* Logo LectorIA */}
           <div className="flex items-center gap-2.5 border-b border-[#FAF7F2]/15 px-5 py-5">
@@ -264,8 +264,8 @@ export default function App() {
                   onClick={() => setActiveNav(item.id)}
                   className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#5A242B] text-[#FAF7F2]'
-                      : 'text-[#FAF7F2]/80 hover:bg-[#5A242B]/50 hover:text-[#FAF7F2]'
+                      ? 'bg-[#0A5256] text-[#FAF7F2]'
+                      : 'text-[#FAF7F2]/80 hover:bg-[#0A5256]/50 hover:text-[#FAF7F2]'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -315,7 +315,7 @@ export default function App() {
             {toast && (
               <div
                 role="status"
-                className="flex items-center justify-between gap-3 border-l-4 border-[#722F37] bg-[#EFECE6] px-4 py-2 text-xs font-medium text-[#1C1917] dark:bg-[#1E1B18] dark:text-[#FAF7F2]"
+                className="flex items-center justify-between gap-3 border-l-4 border-[#0F6E73] bg-[#EFECE6] px-4 py-2 text-xs font-medium text-[#1C1917] dark:bg-[#1E1B18] dark:text-[#FAF7F2]"
               >
                 <span>{toast}</span>
                 <button

@@ -12,7 +12,8 @@ const STATUS_BADGE = {
   },
   confirmed: {
     label: 'Evidencia validada',
-    classes: 'text-[#2D6A4F] dark:text-emerald-400',
+    classes:
+      'border border-[#B2DFDB] bg-[#E0F2F1] px-2.5 py-0.5 text-[#0F6E73] dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
   },
 };
 
@@ -43,7 +44,7 @@ export default function ValidationPanel({
         <hr className="my-6 border-[#E2DDD4] dark:border-[#2E2924]" />
 
         <ol className="space-y-4 text-sm text-[#1C1917] dark:text-[#FAF7F2]">
-          <li className="border-l-4 border-[#722F37] pl-4">
+          <li className="border-l-4 border-[#0F6E73] pl-4">
             <span className="font-serif font-semibold">1. Captura la evidencia</span>
             <p className="mt-0.5 text-xs text-[#57534E] dark:text-[#A8A29E]">
               Texto escrito, foto del cuaderno (JPG/PNG) o audio de lectura (MP3).
@@ -151,7 +152,7 @@ export default function ValidationPanel({
                   onClick={() => toggleFinding(idx)}
                   className={`border-l-4 pl-5 transition ${
                     checked
-                      ? 'border-[#722F37]'
+                      ? 'border-[#0F6E73]'
                       : 'border-[#E2DDD4] opacity-60 dark:border-[#2E2924]'
                   } ${isConfirmed ? 'cursor-default' : 'cursor-pointer'}`}
                 >
@@ -167,7 +168,7 @@ export default function ValidationPanel({
                       }}
                       className={`mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center border transition ${
                         checked
-                          ? 'border-[#722F37] bg-[#722F37] text-white'
+                          ? 'border-[#0F6E73] bg-[#0F6E73] text-white'
                           : 'border-[#57534E] bg-transparent'
                       }`}
                     >
@@ -206,7 +207,7 @@ export default function ValidationPanel({
               value={teacherNotes}
               onChange={(e) => setTeacherNotes(e.target.value)}
               placeholder="Anota aquí tus observaciones tras revisar la muestra..."
-              className="w-full border-b border-[#D6CEC2] bg-[#EFECE6]/60 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] disabled:opacity-70 focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#1E1B18] dark:text-[#FAF7F2]"
+              className="w-full border-b border-[#D6CEC2] bg-[#EFECE6]/60 px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] disabled:opacity-70 focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#1E1B18] dark:text-[#FAF7F2]"
             />
           </div>
 
@@ -219,7 +220,7 @@ export default function ValidationPanel({
               <button
                 type="submit"
                 disabled={isConfirming || selectedIndexes.length === 0}
-                className="inline-flex items-center gap-2 bg-[#722F37] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[#0F6E73] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] disabled:opacity-50 cursor-pointer"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {isConfirming
@@ -228,7 +229,7 @@ export default function ValidationPanel({
               </button>
             ) : (
               <div className="flex items-center gap-4">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D6A4F] dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1.5 border border-[#B2DFDB] bg-[#E0F2F1] px-2.5 py-0.5 text-xs font-semibold text-[#0F6E73] dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                   <CheckCircle2 className="h-4 w-4" />
                   Validada por docente
                 </span>
@@ -236,7 +237,7 @@ export default function ValidationPanel({
                   <button
                     type="button"
                     onClick={onGoToWorksheet}
-                    className="bg-[#722F37] px-4 py-2 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] cursor-pointer"
+                    className="bg-[#0F6E73] px-4 py-2 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] cursor-pointer"
                   >
                     Ir a Fichas PDF →
                   </button>

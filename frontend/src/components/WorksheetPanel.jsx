@@ -70,7 +70,7 @@ export default function WorksheetPanel({
             onChange={(e) => setInstructions(e.target.value)}
             disabled={!canGenerate}
             placeholder="Ej. Incluir espacio para observaciones"
-            className="w-full border-b border-[#D6CEC2] bg-[#EFECE6]/60 px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] disabled:opacity-50 focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#1E1B18] dark:text-[#FAF7F2]"
+            className="w-full border-b border-[#D6CEC2] bg-[#EFECE6]/60 px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] disabled:opacity-50 focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#1E1B18] dark:text-[#FAF7F2]"
           />
           <div className="mt-2.5 flex flex-wrap gap-4">
             {INSTRUCTION_PRESETS.map((preset) => (
@@ -79,7 +79,7 @@ export default function WorksheetPanel({
                 type="button"
                 disabled={!canGenerate}
                 onClick={() => setInstructions(preset)}
-                className="text-xs text-[#57534E] underline decoration-[#D6CEC2] underline-offset-4 hover:text-[#722F37] disabled:opacity-40 dark:text-[#A8A29E] cursor-pointer"
+                className="text-xs text-[#57534E] underline decoration-[#D6CEC2] underline-offset-4 hover:text-[#0F6E73] disabled:opacity-40 dark:text-[#A8A29E] cursor-pointer"
               >
                 + {preset}
               </button>
@@ -90,7 +90,7 @@ export default function WorksheetPanel({
         <button
           type="submit"
           disabled={!canGenerate || isGenerating}
-          className="inline-flex items-center gap-2 bg-[#722F37] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+          className="inline-flex items-center gap-2 bg-[#0F6E73] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
         >
           <FilePlus2 className="h-4 w-4" />
           {isGenerating ? 'Generando ficha PDF...' : 'Generar ficha PDF'}
@@ -118,7 +118,7 @@ export default function WorksheetPanel({
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2.5">
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2D6A4F] dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 border border-[#B2DFDB] bg-[#E0F2F1] px-2.5 py-0.5 text-xs font-semibold text-[#0F6E73] dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {ws.status === 'ready' ? 'Lista' : 'Pendiente'}
                     </span>
@@ -145,7 +145,7 @@ export default function WorksheetPanel({
                     type="button"
                     disabled={ws.status !== 'ready' || isDownloading}
                     onClick={() => onDownloadWorksheet(ws.id)}
-                    className="inline-flex items-center gap-1.5 bg-[#722F37] px-3.5 py-2 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] disabled:opacity-45 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 bg-[#0F6E73] px-3.5 py-2 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] disabled:opacity-45 cursor-pointer"
                   >
                     <FileDown className="h-3.5 w-3.5" />
                     Descargar PDF
@@ -170,9 +170,9 @@ export default function WorksheetPanel({
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#E2DDD4] bg-white p-8 text-[#1C1917] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between border-b-2 border-[#722F37] pb-4">
+            <div className="flex items-start justify-between border-b-2 border-[#0F6E73] pb-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#722F37]">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#0F6E73]">
                   LectorIA · Ficha Pedagógica de Práctica
                 </p>
                 <h3 className="mt-1 font-serif text-xl font-bold text-[#1C1917]">
@@ -213,7 +213,7 @@ export default function WorksheetPanel({
                     {previewAssessment.findings.map((f, i) => (
                       <li
                         key={`${f.category}-${i}`}
-                        className="border-l-4 border-[#722F37] pl-3 text-xs leading-relaxed"
+                        className="border-l-4 border-[#0F6E73] pl-3 text-xs leading-relaxed"
                       >
                         <strong className="font-serif text-sm text-[#1C1917]">
                           {f.category}:
@@ -253,7 +253,7 @@ export default function WorksheetPanel({
                 type="button"
                 disabled={previewWorksheet.status !== 'ready' || isDownloading}
                 onClick={() => onDownloadWorksheet(previewWorksheet.id)}
-                className="inline-flex items-center gap-1.5 bg-[#722F37] px-4 py-2 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-[#0F6E73] px-4 py-2 text-xs font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] disabled:opacity-50 cursor-pointer"
               >
                 <FileDown className="h-3.5 w-3.5" />
                 Descargar PDF

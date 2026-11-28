@@ -225,7 +225,7 @@ export default function MultimodalUpload({
               }}
               className={`-mb-px border-b-2 pb-2.5 text-xs font-medium transition-colors cursor-pointer ${
                 active
-                  ? 'border-[#722F37] text-[#722F37] dark:border-rose-300 dark:text-rose-300'
+                  ? 'border-[#0F6E73] text-[#0F6E73] dark:border-teal-300 dark:text-teal-300'
                   : 'border-transparent text-[#57534E] hover:text-[#1C1917] dark:text-[#A8A29E] dark:hover:text-[#FAF7F2]'
               }`}
             >
@@ -248,7 +248,7 @@ export default function MultimodalUpload({
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
                 placeholder="Transcribe aquí la lectura o escritura del alumno..."
-                className="w-full resize-y border-b border-[#D6CEC2] bg-[#FAF7F2] p-4 font-serif text-sm leading-relaxed text-[#1C1917] placeholder:font-sans placeholder:text-[#A8A29E] focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
+                className="w-full resize-y border-b border-[#D6CEC2] bg-[#FAF7F2] p-4 font-serif text-sm leading-relaxed text-[#1C1917] placeholder:font-sans placeholder:text-[#A8A29E] focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
               />
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-[#57534E] dark:text-[#A8A29E]">
@@ -257,7 +257,7 @@ export default function MultimodalUpload({
                 <button
                   type="button"
                   onClick={addTextEvidence}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#722F37] hover:text-[#5A242B] dark:text-emerald-400 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0F6E73] hover:text-[#0A5256] dark:text-emerald-400 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Añadir nota a la sesión
@@ -268,8 +268,8 @@ export default function MultimodalUpload({
 
           {activeTab === 'image' && (
             <div className="space-y-3">
-              <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-[#C7BFB3] bg-[#FAF7F2] px-4 py-8 text-center transition hover:border-[#722F37] dark:border-[#3A342E] dark:bg-[#171513]">
-                <ImageIcon className="mb-2 h-6 w-6 text-[#722F37] dark:text-emerald-400" />
+              <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-[#C7BFB3] bg-[#FAF7F2] px-4 py-8 text-center transition hover:border-[#0F6E73] dark:border-[#3A342E] dark:bg-[#171513]">
+                <ImageIcon className="mb-2 h-6 w-6 text-[#0F6E73] dark:text-emerald-400" />
                 <span className="text-sm font-medium text-[#1C1917] dark:text-[#FAF7F2]">
                   Seleccionar foto del cuaderno (JPG o PNG)
                 </span>
@@ -295,8 +295,8 @@ export default function MultimodalUpload({
           )}
 
           {activeTab === 'audio' && (
-            <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-[#C7BFB3] bg-[#FAF7F2] px-4 py-8 text-center transition hover:border-[#722F37] dark:border-[#3A342E] dark:bg-[#171513]">
-              <Mic className="mb-2 h-6 w-6 text-[#722F37] dark:text-emerald-400" />
+            <label className="flex cursor-pointer flex-col items-center justify-center border border-dashed border-[#C7BFB3] bg-[#FAF7F2] px-4 py-8 text-center transition hover:border-[#0F6E73] dark:border-[#3A342E] dark:bg-[#171513]">
+              <Mic className="mb-2 h-6 w-6 text-[#0F6E73] dark:text-emerald-400" />
               <span className="text-sm font-medium text-[#1C1917] dark:text-[#FAF7F2]">
                 Seleccionar grabación de lectura (MP3)
               </span>
@@ -324,7 +324,7 @@ export default function MultimodalUpload({
                     className="flex items-center justify-between gap-2 py-2 text-xs"
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="font-semibold text-[#722F37] dark:text-emerald-400">
+                      <span className="font-semibold text-[#0F6E73] dark:text-emerald-400">
                         [{KIND_LABELS[item.kind]}]
                       </span>
                       <span className="truncate text-[#1C1917] dark:text-[#FAF7F2]">
@@ -354,7 +354,7 @@ export default function MultimodalUpload({
               value={teacherContext}
               onChange={(e) => setTeacherContext(e.target.value)}
               placeholder="Ej. Lectura compartida en grupo pequeño"
-              className="w-full border-b border-[#D6CEC2] bg-[#FAF7F2] px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
+              className="w-full border-b border-[#D6CEC2] bg-[#FAF7F2] px-3 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
             />
             <div className="flex flex-wrap gap-3 pt-1">
               {CONTEXT_PRESETS.map((preset) => (
@@ -362,7 +362,7 @@ export default function MultimodalUpload({
                   key={preset}
                   type="button"
                   onClick={() => setTeacherContext(preset)}
-                  className="text-[11px] text-[#57534E] underline decoration-[#D6CEC2] underline-offset-4 hover:text-[#722F37] dark:text-[#A8A29E] cursor-pointer"
+                  className="text-[11px] text-[#57534E] underline decoration-[#D6CEC2] underline-offset-4 hover:text-[#0F6E73] dark:text-[#A8A29E] cursor-pointer"
                 >
                   + {preset}
                 </button>
@@ -390,7 +390,7 @@ export default function MultimodalUpload({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-[#722F37] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#5A242B] disabled:opacity-60 cursor-pointer"
+          className="w-full bg-[#0F6E73] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#0A5256] disabled:opacity-60 cursor-pointer"
         >
           {isSubmitting ? 'Analizando evidencias...' : 'Analizar evidencias'}
         </button>

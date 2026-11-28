@@ -79,7 +79,7 @@ export default function ReingestPanel({
               value={activeWorksheetId}
               onChange={(e) => setSelectedWorksheetId(e.target.value)}
               disabled={worksheets.length === 0}
-              className="w-full border-b border-[#D6CEC2] bg-[#FAF7F2] px-3 py-2.5 text-xs font-medium text-[#1C1917] disabled:opacity-50 focus:border-[#722F37] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
+              className="w-full border-b border-[#D6CEC2] bg-[#FAF7F2] px-3 py-2.5 text-xs font-medium text-[#1C1917] disabled:opacity-50 focus:border-[#0F6E73] focus:outline-none dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#FAF7F2]"
             >
               {worksheets.length === 0 ? (
                 <option value="">No hay fichas disponibles</option>
@@ -101,7 +101,7 @@ export default function ReingestPanel({
               type="file"
               accept=".pdf,image/jpeg,image/png"
               onChange={(e) => setCompletedFile(e.target.files?.[0] || null)}
-              className="block w-full border-b border-[#D6CEC2] bg-[#FAF7F2] px-2 py-1.5 text-xs text-[#57534E] file:mr-3 file:border-0 file:bg-[#722F37] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#FAF7F2] dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#A8A29E]"
+              className="block w-full border-b border-[#D6CEC2] bg-[#FAF7F2] px-2 py-1.5 text-xs text-[#57534E] file:mr-3 file:border-0 file:bg-[#0F6E73] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#FAF7F2] dark:border-[#3A342E] dark:bg-[#171513] dark:text-[#A8A29E]"
             />
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function ReingestPanel({
         )}
 
         {feedbackMsg && (
-          <div className="flex items-center gap-2 border-l-4 border-[#2D6A4F] bg-[#FAF7F2] px-3 py-2 text-xs font-medium text-[#2D6A4F] dark:bg-[#171513] dark:text-emerald-400">
+          <div className="flex items-center gap-2 border-l-4 border-[#0F6E73] bg-[#E0F2F1] px-3 py-2 text-xs font-medium text-[#0F6E73] dark:bg-teal-950/60 dark:text-teal-300">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{feedbackMsg}</span>
           </div>
@@ -126,7 +126,7 @@ export default function ReingestPanel({
         <button
           type="submit"
           disabled={isSubmittingWorksheet || worksheets.length === 0}
-          className="inline-flex items-center gap-2 bg-[#722F37] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#5A242B] disabled:opacity-45 cursor-pointer"
+          className="inline-flex items-center gap-2 bg-[#0F6E73] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] disabled:opacity-45 cursor-pointer"
         >
           <UploadCloud className="h-4 w-4" />
           {isSubmittingWorksheet
@@ -161,7 +161,7 @@ export default function ReingestPanel({
                   <span
                     className={`font-medium ${
                       item.status === 'confirmed'
-                        ? 'text-[#2D6A4F] dark:text-emerald-400'
+                        ? 'border border-[#B2DFDB] bg-[#E0F2F1] px-2 py-0.5 text-[#0F6E73] dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
                         : 'text-[#C2410C] dark:text-amber-300'
                     }`}
                   >
@@ -176,7 +176,7 @@ export default function ReingestPanel({
                 <button
                   type="button"
                   onClick={() => onSelectAssessment(item)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#722F37] underline decoration-[#722F37]/40 underline-offset-4 hover:text-[#5A242B] dark:text-rose-300 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0F6E73] underline decoration-[#0F6E73]/40 underline-offset-4 hover:text-[#0A5256] dark:text-teal-300 cursor-pointer"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Abrir en Cuaderno
