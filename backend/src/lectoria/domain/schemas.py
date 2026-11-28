@@ -108,6 +108,7 @@ class AssessmentCreate(ContractModel):
 class AssessmentRead(ContractModel):
     id: UUID
     student_id: UUID
+    parent_assessment_id: UUID | None = None
     status: AssessmentStatus
     findings: list[Finding]
     evidence: list[ProcessedEvidence] = Field(default_factory=list)

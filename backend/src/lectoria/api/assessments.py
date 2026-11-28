@@ -212,11 +212,11 @@ async def submit_worksheet(
     if teacher_observations and "\x00" in teacher_observations:
         raise HTTPException(422, "Text fields contain unsupported characters")
     try:
-        ready = worksheets.get_ready(worksheet_id)
+        ready = await run_in_threadpool(worksheets.get_ready, worksheet_id)
         if ready is None:
             raise HTTPException(404, "Worksheet not found")
         worksheet, _ = ready
-        parent = assessments.get(worksheet.assessment_id)
+        parent = await run_in_threadpool(assessments.get, worksheet.assessment_id)
         if parent is None:
             raise HTTPException(404, "Source assessment not found")
     except SQLAlchemyError:

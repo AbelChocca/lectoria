@@ -28,6 +28,9 @@ class AssessmentRecord(Base):
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
     student_id: Mapped[UUID] = mapped_column(ForeignKey("students.id"), index=True)
+    parent_assessment_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("assessments.id"), nullable=True, index=True
+    )
     status: Mapped[str] = mapped_column(String(40), default="draft")
     teacher_context: Mapped[str | None] = mapped_column(Text)
     analysis_payload: Mapped[dict] = mapped_column(JSONB, default=dict)

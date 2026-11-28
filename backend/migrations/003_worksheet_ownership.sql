@@ -1,0 +1,5 @@
+BEGIN;
+
+ALTER TABLE worksheets ADD COLUMN IF NOT EXISTS generation_token UUID;
+
+COMMIT;

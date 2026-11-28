@@ -59,7 +59,9 @@ def test_repository_persists_and_rehydrates_common_contract(
 ):
     session = FakeSession()
     monkeypatch.setattr(repository_module, "Session", lambda _engine: session)
-    student_id, assessment_id, evidence_id = uuid4(), uuid4(), uuid4()
+    student_id, assessment_id, evidence_id, parent_id = (
+        uuid4(), uuid4(), uuid4(), uuid4()
+    )
     finding = Finding(
         category="lectura",
         observation="Lee sol",
@@ -69,6 +71,7 @@ def test_repository_persists_and_rehydrates_common_contract(
     assessment = AssessmentRead(
         id=assessment_id,
         student_id=student_id,
+        parent_assessment_id=parent_id,
         status="awaiting_confirmation",
         findings=[finding],
         evidence=[
@@ -94,6 +97,7 @@ def test_repository_persists_and_rehydrates_common_contract(
     rows = {type(record): record for record in session.added}
     assert rows[AssessmentRecord].analysis_payload["warnings"] == ["Revisar lectura"]
     assert rows[AssessmentRecord].teacher_context == "Clase ficticia"
+    assert rows[AssessmentRecord].parent_assessment_id == parent_id
     assert rows[EvidenceRecord].text == "sol"
     assert rows[EvidenceRecord].storage_path is None
     assert rows[FindingRecord].evidence_ids == [str(evidence_id)]

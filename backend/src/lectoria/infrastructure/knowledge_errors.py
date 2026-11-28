@@ -7,10 +7,14 @@ from sqlalchemy.exc import OperationalError
 
 
 def error_category(exc: Exception) -> str:
-    current: BaseException | None = exc
-    for _ in range(6):
-        if current is None:
-            break
+    pending: list[BaseException] = [exc]
+    seen: set[int] = set()
+    saw_value_error = False
+    while pending and len(seen) < 16:
+        current = pending.pop()
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
         if isinstance(current, ClientError):
             if current.code in {401, 403}:
                 return "authentication_error"
@@ -21,7 +25,13 @@ def error_category(exc: Exception) -> str:
             return "database_connection_error"
         if isinstance(current, (TimeoutError, TimeoutException)):
             return "timeout"
-        current = current.__cause__ or current.__context__
-    if isinstance(exc, ValueError):
+        saw_value_error |= isinstance(current, ValueError)
+        if isinstance(current, BaseExceptionGroup):
+            pending.extend(current.exceptions)
+        if current.__context__ is not None:
+            pending.append(current.__context__)
+        if current.__cause__ is not None:
+            pending.append(current.__cause__)
+    if saw_value_error:
         return "validation_error"
     return "external_operation_error"

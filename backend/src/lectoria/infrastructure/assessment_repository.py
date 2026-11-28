@@ -47,6 +47,7 @@ class AssessmentRepository:
                 AssessmentRecord(
                     id=assessment.id,
                     student_id=assessment.student_id,
+                    parent_assessment_id=assessment.parent_assessment_id,
                     status=assessment.status.value,
                     teacher_context=teacher_context,
                     analysis_payload=payload,
@@ -109,6 +110,7 @@ class AssessmentRepository:
             return AssessmentRead(
                 id=record.id,
                 student_id=record.student_id,
+                parent_assessment_id=record.parent_assessment_id,
                 status=record.status,
                 findings=effective_findings(findings, record.confirmation_payload),
                 evidence=[

@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
@@ -7,9 +8,18 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy.exc import SQLAlchemyError
 
-from lectoria.api.assessments import get_analyze_evidence, get_repository
+from lectoria.api.assessments import (
+    get_analyze_evidence,
+    get_repository,
+    get_worksheet_repository,
+)
 from lectoria.application.analyze_evidence import AnalyzeEvidence
-from lectoria.domain.schemas import EvidenceKind, ExtractedContent, ObservationDraft
+from lectoria.domain.schemas import (
+    EvidenceKind,
+    ExtractedContent,
+    ObservationDraft,
+    WorksheetRead,
+)
 from lectoria.infrastructure.config import Settings
 from lectoria.infrastructure.evidence_storage import LocalEvidenceStorage
 from lectoria.infrastructure.gemini_evidence import GeminiProcessingError
@@ -142,6 +152,78 @@ def test_invalid_upload_never_reaches_analyzer(client_bundle) -> None:
         == 422
     )
     assert analyzer.calls == 0
+
+
+def test_completed_worksheet_image_creates_linked_followup(client_bundle) -> None:
+    client, repository, analyzer = client_bundle
+    parent = client.post(
+        "/api/v1/assessments",
+        data={"student_id": str(uuid4()), "text": "Leo sol"},
+    ).json()
+    worksheet_id = uuid4()
+
+    class ReadyWorksheet:
+        def get_ready(self, requested):
+            if requested != worksheet_id:
+                return None
+            return (
+                WorksheetRead(
+                    id=worksheet_id,
+                    assessment_id=parent["id"],
+                    status="ready",
+                    created_at=datetime.now(UTC),
+                ),
+                Path("private.pdf"),
+            )
+
+    client.app.dependency_overrides[get_worksheet_repository] = ReadyWorksheet
+    image = BytesIO()
+    Image.new("RGB", (8, 8), "white").save(image, format="PNG")
+    response = client.post(
+        f"/api/v1/worksheets/{worksheet_id}/submissions",
+        data={"teacher_observations": "Observación ficticia"},
+        files={"file": ("completed.png", image.getvalue(), "image/png")},
+    )
+    assert response.status_code == 201
+    followup = response.json()
+    assert followup["parent_assessment_id"] == parent["id"]
+    assert followup["student_id"] == parent["student_id"]
+    assert followup["status"] == "awaiting_confirmation"
+    assert followup["evidence"][0]["kind"] == "worksheet"
+    assert analyzer.calls == 2
+    assert repository.get(__import__("uuid").UUID(followup["id"])) is not None
+
+
+def test_completed_worksheet_rejects_non_image(client_bundle) -> None:
+    client, _, _ = client_bundle
+    parent = client.post(
+        "/api/v1/assessments",
+        data={"student_id": str(uuid4()), "text": "Leo sol"},
+    ).json()
+    worksheet_id = uuid4()
+
+    class ReadyWorksheet:
+        def get_ready(self, requested):
+            if requested != worksheet_id:
+                return None
+            return (
+                WorksheetRead(
+                    id=worksheet_id,
+                    assessment_id=parent["id"],
+                    status="ready",
+                    created_at=datetime.now(UTC),
+                ),
+                Path("private.pdf"),
+            )
+
+    client.app.dependency_overrides[get_worksheet_repository] = ReadyWorksheet
+    assert (
+        client.post(
+            f"/api/v1/worksheets/{worksheet_id}/submissions",
+            files={"file": ("completed.pdf", b"%PDF-1.4", "application/pdf")},
+        ).status_code
+        == 415
+    )
 
 
 @pytest.mark.parametrize(
