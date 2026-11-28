@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AlertTriangle, Check, CheckCircle2, PenLine } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Loader2, PenLine } from 'lucide-react';
+import { ANALYSIS_STAGES } from '../hooks/useAnalysisProgress';
 import { formatCategory } from '../utils/formatters';
 
 const STATUS_BADGE = {
@@ -24,6 +25,8 @@ export default function ValidationPanel({
   onRecoverWithText,
   onGoToWorksheet,
   isConfirming,
+  isAnalyzing = false,
+  analysisStageIndex = 0,
 }) {
   const [selectedIndexes, setSelectedIndexes] = useState(() =>
     assessment?.findings ? assessment.findings.map((_, idx) => idx) : []
@@ -31,6 +34,74 @@ export default function ValidationPanel({
   const [teacherNotes, setTeacherNotes] = useState(
     () => assessment?.teacher_notes || ''
   );
+
+  if (isAnalyzing) {
+    const progressPercent = Math.round(
+      ((analysisStageIndex + 1) / ANALYSIS_STAGES.length) * 100
+    );
+
+    return (
+      <div className="max-w-2xl py-4" role="status" aria-live="polite">
+        <div className="flex items-center gap-3">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0F6E73] dark:text-teal-300" />
+          <h2 className="font-serif text-2xl font-semibold text-[#1C1917] dark:text-[#FAF7F2]">
+            Analizando evidencias
+          </h2>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
+          Estamos procesando la muestra del estudiante para preparar las observaciones pedagógicas.
+        </p>
+
+        <div className="mt-5 h-1.5 w-full overflow-hidden bg-[#E2DDD4] dark:bg-[#2E2924]">
+          <div
+            className="h-full bg-[#0F6E73] transition-all duration-500 ease-out dark:bg-teal-400"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+
+        <hr className="my-6 border-[#E2DDD4] dark:border-[#2E2924]" />
+
+        <ol className="space-y-4 text-sm">
+          {ANALYSIS_STAGES.map((stage, idx) => {
+            const isCompleted = idx < analysisStageIndex;
+            const isCurrent = idx === analysisStageIndex;
+
+            return (
+              <li
+                key={stage.label}
+                className={`border-l-4 pl-4 transition-opacity ${
+                  isCurrent
+                    ? 'border-[#0F6E73] text-[#1C1917] dark:border-teal-400 dark:text-[#FAF7F2]'
+                    : isCompleted
+                    ? 'border-[#0F6E73]/50 text-[#1C1917] dark:border-teal-700 dark:text-[#FAF7F2]'
+                    : 'border-[#E2DDD4] text-[#57534E] opacity-55 dark:border-[#2E2924] dark:text-[#A8A29E]'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {isCompleted && (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F6E73] dark:text-teal-400" />
+                  )}
+                  {isCurrent && (
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#0F6E73] dark:text-teal-300" />
+                  )}
+                  <span className="font-serif font-semibold">{stage.label}</span>
+                </div>
+                <p className="mt-0.5 text-xs text-[#57534E] dark:text-[#A8A29E]">
+                  {stage.detail}
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="mt-8 space-y-3 animate-pulse" aria-hidden="true">
+          <div className="h-3 w-40 bg-[#E2DDD4] dark:bg-[#2E2924]" />
+          <div className="h-16 w-full bg-[#EFECE6] dark:bg-[#1E1B18]" />
+          <div className="h-16 w-full bg-[#EFECE6] dark:bg-[#1E1B18]" />
+        </div>
+      </div>
+    );
+  }
 
   if (!assessment) {
     return (

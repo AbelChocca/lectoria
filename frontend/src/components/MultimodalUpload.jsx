@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image as ImageIcon, Mic, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Image as ImageIcon, Loader2, Mic, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ANALYSIS_STAGES } from '../hooks/useAnalysisProgress';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
@@ -20,6 +21,7 @@ export default function MultimodalUpload({
   selectedStudentId,
   onSubmitAssessment,
   isSubmitting,
+  analysisStageIndex = 0,
 }) {
   const [activeTab, setActiveTab] = useState('text');
   const [textInput, setTextInput] = useState('');
@@ -387,13 +389,50 @@ export default function MultimodalUpload({
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full bg-[#0F6E73] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#0A5256] disabled:opacity-60 cursor-pointer"
-        >
-          {isSubmitting ? 'Analizando evidencias...' : 'Analizar evidencias'}
-        </button>
+        <div className="space-y-2.5">
+          {isSubmitting && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="space-y-1.5 border-l-2 border-[#0F6E73] bg-[#FAF7F2] px-3 py-2 dark:border-teal-400 dark:bg-[#171513]"
+            >
+              <div className="flex items-center justify-between text-[11px] font-medium text-[#0F6E73] dark:text-teal-300">
+                <span>
+                  Paso {analysisStageIndex + 1} de {ANALYSIS_STAGES.length}
+                </span>
+                <span>
+                  {Math.round(((analysisStageIndex + 1) / ANALYSIS_STAGES.length) * 100)}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden bg-[#E2DDD4] dark:bg-[#2E2924]">
+                <div
+                  className="h-full bg-[#0F6E73] transition-all duration-500 ease-out dark:bg-teal-400"
+                  style={{
+                    width: `${((analysisStageIndex + 1) / ANALYSIS_STAGES.length) * 100}%`,
+                  }}
+                />
+              </div>
+              <p className="text-[11px] text-[#57534E] dark:text-[#A8A29E]">
+                {ANALYSIS_STAGES[analysisStageIndex]?.detail}
+              </p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex w-full items-center justify-center gap-2 bg-[#0F6E73] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#0A5256] disabled:cursor-wait disabled:opacity-90 cursor-pointer"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>{ANALYSIS_STAGES[analysisStageIndex]?.label || 'Analizando evidencias...'}</span>
+              </>
+            ) : (
+              'Analizar evidencias'
+            )}
+          </button>
+        </div>
       </form>
     </div>
   );

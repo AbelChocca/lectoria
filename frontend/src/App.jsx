@@ -29,6 +29,7 @@ import ValidationPanel from "./components/ValidationPanel";
 import WorksheetPanel from "./components/WorksheetPanel";
 import ReingestPanel from "./components/ReingestPanel";
 import HelpModal from "./components/HelpModal";
+import { useAnalysisProgress } from "./hooks/useAnalysisProgress";
 
 const NAV_ITEMS = [
   { id: "notebook", label: "Cuaderno de Aula", icon: BookOpen },
@@ -55,6 +56,7 @@ export default function App() {
 
   const [isCreatingStudent, setIsCreatingStudent] = useState(false);
   const [isSubmittingAssessment, setIsSubmittingAssessment] = useState(false);
+  const analysisStageIndex = useAnalysisProgress(isSubmittingAssessment);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isGeneratingWorksheet, setIsGeneratingWorksheet] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -398,6 +400,7 @@ export default function App() {
                 selectedStudentId={selectedStudentId}
                 onSubmitAssessment={handleSubmitAssessment}
                 isSubmitting={isSubmittingAssessment}
+                analysisStageIndex={analysisStageIndex}
               />
             </section>
 
@@ -415,6 +418,8 @@ export default function App() {
                 }}
                 onGoToWorksheet={() => setActiveNav("worksheets")}
                 isConfirming={isConfirming}
+                isAnalyzing={isSubmittingAssessment}
+                analysisStageIndex={analysisStageIndex}
               />
             </section>
           </div>

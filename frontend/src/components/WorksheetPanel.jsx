@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Eye, FileDown, FilePlus2, X } from 'lucide-react';
+import { CheckCircle2, Eye, FileDown, FilePlus2, Loader2, X } from 'lucide-react';
+import {
+  WORKSHEET_STAGES,
+  useAnalysisProgress,
+} from '../hooks/useAnalysisProgress';
 import { formatCategory } from '../utils/formatters';
 
 const INSTRUCTION_PRESETS = [
@@ -22,6 +26,7 @@ export default function WorksheetPanel({
     'Incluir espacio para observaciones'
   );
   const [previewWorksheet, setPreviewWorksheet] = useState(null);
+  const stageIndex = useAnalysisProgress(isGenerating, WORKSHEET_STAGES.length);
 
   const canGenerate = assessment?.status === 'confirmed';
 
@@ -91,11 +96,85 @@ export default function WorksheetPanel({
         <button
           type="submit"
           disabled={!canGenerate || isGenerating}
-          className="inline-flex items-center gap-2 bg-[#0F6E73] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+          className={`inline-flex items-center gap-2 bg-[#0F6E73] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition hover:bg-[#0A5256] cursor-pointer ${
+            isGenerating
+              ? 'disabled:cursor-wait disabled:opacity-90'
+              : 'disabled:cursor-not-allowed disabled:opacity-45'
+          }`}
         >
-          <FilePlus2 className="h-4 w-4" />
-          {isGenerating ? 'Generando ficha PDF...' : 'Generar ficha PDF'}
+          {isGenerating ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>{WORKSHEET_STAGES[stageIndex]?.label || 'Generando ficha PDF...'}</span>
+            </>
+          ) : (
+            <>
+              <FilePlus2 className="h-4 w-4" />
+              <span>Generar ficha PDF</span>
+            </>
+          )}
         </button>
+
+        {isGenerating && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="space-y-3 border-l-4 border-[#0F6E73] bg-[#EFECE6]/70 p-4 dark:border-teal-400 dark:bg-[#1E1B18]"
+          >
+            <div className="flex items-center justify-between text-xs font-medium text-[#0F6E73] dark:text-teal-300">
+              <span>
+                Paso {stageIndex + 1} de {WORKSHEET_STAGES.length}
+              </span>
+              <span>
+                {Math.round(((stageIndex + 1) / WORKSHEET_STAGES.length) * 100)}%
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full overflow-hidden bg-[#D6CEC2] dark:bg-[#2E2924]">
+              <div
+                className="h-full bg-[#0F6E73] transition-all duration-500 ease-out dark:bg-teal-400"
+                style={{
+                  width: `${((stageIndex + 1) / WORKSHEET_STAGES.length) * 100}%`,
+                }}
+              />
+            </div>
+
+            <ol className="grid gap-2 pt-1 sm:grid-cols-2">
+              {WORKSHEET_STAGES.map((stage, idx) => {
+                const isCompleted = idx < stageIndex;
+                const isCurrent = idx === stageIndex;
+                return (
+                  <li
+                    key={stage.label}
+                    className={`flex items-start gap-2 text-xs transition-opacity ${
+                      isCurrent
+                        ? 'font-medium text-[#1C1917] dark:text-[#FAF7F2]'
+                        : isCompleted
+                        ? 'text-[#0F6E73] dark:text-teal-300'
+                        : 'text-[#57534E] opacity-55 dark:text-[#A8A29E]'
+                    }`}
+                  >
+                    {isCompleted ? (
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    ) : isCurrent ? (
+                      <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin text-[#0F6E73] dark:text-teal-300" />
+                    ) : (
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+                    )}
+                    <div>
+                      <p>{stage.label}</p>
+                      {isCurrent && (
+                        <p className="mt-0.5 text-[11px] font-normal text-[#57534E] dark:text-[#A8A29E]">
+                          {stage.detail}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
       </form>
 
       <hr className="border-[#E2DDD4] dark:border-[#2E2924]" />
