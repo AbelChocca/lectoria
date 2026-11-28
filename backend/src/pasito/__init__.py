@@ -1,2 +1,0 @@
-"""Pasito backend package."""
-
