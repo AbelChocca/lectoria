@@ -1,63 +1,35 @@
-# Contrato API para frontend
+# Contrato API Lectoria
 
-Base local: `http://127.0.0.1:8000/api/v1`. JSON salvo descargas y futuras cargas de archivos. IDs UUID, fechas ISO 8601 UTC. Los nombres y textos de ejemplo son ficticios. OpenAPI del endpoint implementado: `/openapi.json`; UI: `/docs`.
+Base: `http://127.0.0.1:8000/api/v1`. OpenAPI: `/openapi.json`; UI: `/docs`. IDs UUID y fechas ISO 8601. Todas las evidencias de ejemplo deben ser ficticias.
 
-## Estado P0
-
-| Método | Ruta | Estado | Respuesta prevista |
+| Método | Ruta | Estado | Respuesta |
 | --- | --- | --- | --- |
 | GET | `/health` | Implementado | `200` `{"status":"ok"}` |
-| POST | `/students` | Previsto | `201` `StudentRead` |
-| GET | `/students/{id}` | Previsto | `200` `StudentRead` |
-| POST | `/assessments` | Previsto | `202` `AssessmentRead` |
-| GET | `/assessments/{id}` | Previsto | `200` `AssessmentRead` |
-| POST | `/assessments/{id}/confirm` | Previsto | `200` `AssessmentRead` |
-| POST | `/assessments/{id}/worksheet` | Previsto | `202` `WorksheetRead` |
-| GET | `/worksheets/{id}/download` | Previsto | `200` `application/pdf` |
-| POST | `/worksheets/{id}/submissions` | Previsto | `202` confirmación de recepción |
-| GET | `/students/{id}/history` | Previsto | `200` `StudentHistory` |
+| POST | `/assessments` | Implementado | `201` `AssessmentRead` |
+| GET | `/assessments/{id}` | Implementado | `200` `AssessmentRead` |
+| POST | `/assessments/{id}/confirm` | Implementado | `200` `AssessmentRead` |
+| POST | `/assessments/{id}/worksheet` | Implementado | `200` `WorksheetRead` |
+| GET | `/worksheets/{id}/download` | Implementado | `200` `application/pdf` |
+| POST | `/worksheets/{id}/submissions` | Implementado | `201` `AssessmentRead` |
+| POST/GET | `/students`, `/students/{id}` | Pendiente | — |
+| GET | `/students/{id}/history` | Pendiente | — |
 
-Las rutas previstas **no están expuestas** en P0; responderán `404` hasta implementarse. No se devuelven análisis ficticios. Los códigos previstos pueden ajustarse con el equipo frontend antes de P1.
+`POST /assessments` usa `multipart/form-data`: `student_id` UUID, `text` opcional, `files` repetible para JPG/PNG/MP3, `teacher_context` y `task_instructions` opcionales. Requiere al menos una evidencia. `AssessmentRead` incluye `id`, `student_id`, `parent_assessment_id` (UUID o `null`), `status`, `findings`, `evidence`, `warnings`, `task_instructions`, `requires_teacher_review` y `created_at`. Las evidencias originales no se modifican al confirmar hallazgos.
 
-## Datos y ejemplos
-
-### Estudiantes
-
-`POST /students`:
+`POST /assessments/{id}/confirm` recibe una decisión por cada índice de hallazgo del GET, con `approve`, `correct` o `discard`:
 
 ```json
-{"display_name":"Estudiante de prueba A","grade_level":"2.º primaria","notes":"Observación ficticia"}
+{"decisions":[{"index":0,"action":"correct","corrected_category":"ortografía","corrected_observation":"Ejemplo ficticio: omitió una letra al escribir una palabra"}],"teacher_notes":"Revisión ficticia"}
 ```
 
-`StudentRead` añade `id` y `created_at`:
+`POST /assessments/{id}/worksheet` no lleva cuerpo. Requiere assessment confirmado con hallazgos y fuentes directas recuperadas. Devuelve `WorksheetRead` con `id`, `assessment_id`, `status`, `plan` y `created_at`; repetirlo devuelve la misma ficha. `GET /worksheets/{id}/download` devuelve solo el PDF, sin ruta privada.
 
-```json
-{"id":"11111111-1111-4111-8111-111111111111","display_name":"Estudiante de prueba A","grade_level":"2.º primaria","notes":"Observación ficticia","created_at":"2026-11-27T12:00:00Z"}
+`POST /worksheets/{id}/submissions` usa `multipart/form-data` con `file` JPG/PNG de una ficha completada y `teacher_observations` opcional. Devuelve un `AssessmentRead` nuevo en `awaiting_confirmation`; `parent_assessment_id` es el ID del assessment original. Puede contener cero hallazgos si la imagen es insuficiente. El docente debe confirmar sus hallazgos antes de solicitar otra ficha. Ejemplo:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/worksheets/00000000-0000-4000-8000-000000000001/submissions \
+  -F 'file=@/tmp/ficha-ficticia.png;type=image/png' \
+  -F 'teacher_observations=Ejemplo ficticio'
 ```
 
-### Evidencias y evaluaciones
-
-`EvidenceCreate` tiene `kind` (`text`, `image`, `audio`, `worksheet`), `text` para texto, y `file_name`/`media_type` para archivos. En P1 se definirá el transporte binario, posiblemente `multipart/form-data`; el nombre de archivo por sí solo nunca será evidencia suficiente. Se validarán bytes, tamaño y formato real.
-
-`POST /assessments` previsto:
-
-```json
-{"student_id":"11111111-1111-4111-8111-111111111111","evidence":[{"kind":"text","text":"Ejemplo ficticio: lectura de palabras breves."}],"teacher_context":"Actividad de aula ficticia"}
-```
-
-`AssessmentRead` incluye `id`, `student_id`, `status` (`draft`, `awaiting_confirmation`, `confirmed`), `findings` y `created_at`. Cada hallazgo tiene `category`, `observation`, `evidence_ids` y `source_refs`. `source_refs` solo contendrá fuentes verificables cuando exista RAG.
-
-`POST /assessments/{id}/confirm` previsto:
-
-```json
-{"accepted_finding_indexes":[0],"teacher_notes":"Revisado por docente"}
-```
-
-### Fichas e historial
-
-`POST /assessments/{id}/worksheet` recibe `{"instructions":"Incluir espacio para observaciones"}`. `WorksheetRead` incluye `id`, `assessment_id`, `status` (`pending`, `ready`) y `created_at`. La descarga PDF estará disponible solo al estar `ready`.
-
-`POST /worksheets/{id}/submissions` recibirá el archivo completado y `teacher_observations`. El formato exacto de carga se cerrará en P1/P2. `StudentHistory` contiene `student_id`, `assessments` y `worksheets`.
-
-Los errores implementados usan `{"error":{"code":"http_error","message":"..."}}`; la validación usa `validation_error` y el fallo interno usa `internal_error` sin exponer detalles privados.
-
+Los errores usan `{"error":{"code":"http_error","message":"..."}}`; las validaciones usan `validation_error`. 409 indica estado incompatible, 422 evidencia/referencias insuficientes, 429 cuota del proveedor y 504 timeout. No se exponen prompts ni rutas privadas.

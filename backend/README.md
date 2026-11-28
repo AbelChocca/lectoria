@@ -21,7 +21,7 @@ PostgreSQL se configura con `PASITO_DATABASE_URL` (también se acepta `DATABASE_
 
 Validación local: `uv run ruff check .` y `uv run pytest`.
 
-Fichas pedagógicas P3: [confirmación, migración y prueba manual](docs/pedagogical-worksheets.md).
+Fichas P3 y seguimiento P4: [confirmación, migraciones y demo](docs/pedagogical-worksheets.md).
 
 La ingesta científica y la búsqueda de prueba se describen en [docs/scientific-rag.md](docs/scientific-rag.md).
 El procesamiento P2 y sus comandos manuales están en [docs/evidence-processing.md](docs/evidence-processing.md).
