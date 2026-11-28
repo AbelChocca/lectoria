@@ -1,0 +1,20 @@
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg16-trixie
+    environment:
+      POSTGRES_DB: pasito
+      POSTGRES_USER: pasito
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pasito_pg_data:/var/lib/postgresql/data
+      - ./backend/docker/initdb/01-vector.sql:/docker-entrypoint-initdb.d/01-vector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pasito -d pasito"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pasito_pg_data:
