@@ -106,9 +106,9 @@ class GenerateWorksheet:
             finally:
                 pool.shutdown(wait=False, cancel_futures=True)
             context.check_deadline()
+            stage = "pdf"
             if not temporary.is_file():
                 raise WorksheetGenerationError("pdf_error")
-            stage = "pdf"
             try:
                 return self.worksheets.complete(
                     assessment_id,
